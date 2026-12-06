@@ -1029,7 +1029,7 @@ function sendDirect(e){
   const ct=curAddr().ph;const T0=totals(),PAY=T0[0]+shipInfo(T0[0])[0],UNK=T0[1];
   const d0=new Date();ORDNO='TF'+String(d0.getFullYear()).slice(2)+String(d0.getMonth()+1).padStart(2,'0')+String(d0.getDate()).padStart(2,'0')+'-'+String(Math.floor(100+Math.random()*900));
   const btn=$('sendTg');if(btn.dataset.busy)return;btn.dataset.busy='1';btn.textContent='Отправляем…';
-  fetch(ORDER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:(function(){const t=orderTextKo(),x=ownerReply(ORDNO,PAY);return t.length+x.length<3400?t+x:t})()})})
+  fetch(ORDER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({no:ORDNO,pay:PAY,ec:etaPlan().code,text:(function(){const t=orderTextKo(),x=ownerReply(ORDNO,PAY);return t.length+x.length<3400?t+x:t})()})})
    .then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j.ok)throw 0;
      cart={};cc={};try{localStorage.removeItem('cart_v2');localStorage.removeItem('cart_cc2')}catch(_){}
      $('okmsg').textContent='';updateAll();render();LAST={no:ORDNO,pay:PAY,ph:ct};showDone(PAY,UNK);const de=$('doneEta');if(de)de.textContent=etaRu();tgNotify(ORDNO)})
