@@ -487,7 +487,7 @@ body:not(.home) .hero,body:not(.home) .chips,body:not(.home) .tiles-wrap{display
     <div class="dok">✓</div>
     <h2>Заказ отправлен</h2>
     <p id="doneNo" class="dno"></p><p>Остался последний шаг: оплатите заказ переводом на счёт и загрузите скриншот об оплате. Мы получим деньги и соберём заказ. Срок доставки 2–3 дня, не считая выходных.</p><p id="doneEta" class="dno" style="font-weight:600"></p>
-    <div id="gate" style="display:none;background:#eef7fc;border:1px solid #b9dff2;border-radius:12px;padding:12px 14px;margin:10px 0"><p style="margin:0 0 8px"><b>Шаг 1.</b> Подключите уведомления в Telegram: нажмите кнопку ниже, затем «Запустить» (Start) в боте. После этого здесь откроются реквизиты для оплаты.</p><p style="margin:0 0 8px"><a id="doneTg" href="#" target="_blank" rel="noopener" style="display:none;background:#229ed9;color:#fff;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:600">Подключить уведомления в Telegram</a></p><p class="pnote" id="gateMsg" style="margin:0">Ждём подключения…</p><p class="pnote" style="margin:6px 0 0">Нет Telegram? Свяжитесь с нами: 010-2243-6843</p></div>
+    <div id="gate" style="display:none;background:#eef7fc;border:1px solid #b9dff2;border-radius:12px;padding:12px 14px;margin:10px 0"><p style="margin:0 0 8px"><b>Шаг 1.</b> Подключите уведомления в Telegram: нажмите кнопку ниже, затем «Запустить» (Start) в боте. После этого здесь откроются реквизиты для оплаты.</p><p style="margin:0 0 8px"><a id="doneTg" href="#" target="_blank" rel="noopener" style="display:none;background:#229ed9;color:#fff;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:600">Подключить уведомления в Telegram</a></p><p class="pnote" id="gateMsg" style="margin:0">Ждём подключения…</p><p style="margin:8px 0 0"><button type="button" class="btn sec" id="gateChk">Я нажал Start, проверить</button></p><p class="pnote" style="margin:6px 0 0">Нет Telegram? Свяжитесь с нами: 010-2243-6843</p></div>
     <div id="payBlock" style="display:none">
     <div class="amt"><span>К оплате</span><b id="payAmt"></b><small id="payUnk"></small></div>
     <div class="pay"><span class="pb">신한은행 · Shinhan Bank</span><b class="pn" id="payNum">110620806011</b><span class="pw">PAK MYKOLA (탑픽스)</span></div>
@@ -1001,6 +1001,11 @@ if(ADDR.list.length&&!curAddr())ADDR.sel=ADDR.list[0].id;
 let GATE_T=null;
 function lockPay(){$('gate').style.display='block';$('payBlock').style.display='none';$('gateMsg').textContent='Ждём подключения…'}
 function unlockPay(){clearInterval(GATE_T);GATE_T=null;$('gate').style.display='none';$('payBlock').style.display='block'}
+function checkGate(manual){if(!LAST)return;if(manual)$('gateMsg').textContent='Проверяем…';fetch(ORDER_URL+'?st='+encodeURIComponent(LAST.no)).then(r=>r.json()).then(j=>{if(j&&j.connected)unlockPay();else if(manual)$('gateMsg').textContent='Бот пока не подключён. Нажмите «Запустить» (Start) в Telegram и вернитесь сюда.'}).catch(()=>{if(manual)$('gateMsg').textContent='Нет связи, попробуйте ещё раз.'})}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&GATE_T)checkGate()});
+window.addEventListener('focus',function(){if(GATE_T)checkGate()});
+window.addEventListener('pageshow',function(){if(GATE_T)checkGate()});
+$('gateChk').addEventListener('click',function(){checkGate(true)});
 function showDone(pay,unk){openCart(false);resetShot();lockPay();$('doneNo').textContent=LAST?'Заказ № '+LAST.no:'';$('payAmt').textContent=fmt(pay)+' ₩';$('payUnk').textContent=unk?'Позиции «по запросу» не включены: их цену мы согласуем с вами отдельно.':'';$('done').classList.add('on')}
 $('payCopy').addEventListener('click',function(){var ok=copyText($('payNum').textContent);$('payCopy').textContent=ok?'Номер скопирован ✓':'Не удалось скопировать'});
 $('doneClose').addEventListener('click',function(){clearInterval(GATE_T);GATE_T=null;$('done').classList.remove('on');$('payCopy').textContent='Скопировать номер счёта'});
@@ -1028,7 +1033,8 @@ function etaPlan(){const o=nextBiz(new Date());const d=bizAdd(o,2);return {txt:d
 function etaRu(){return 'Ожидаемая доставка: до '+etaPlan().txt+'. Если после оплаты в течение дня вы не получили подтверждение, позвоните по телефону 010-2243-6843.'}
 function ownerReply(no,pay){const e=etaPlan();
   return '\n\n—— Ответ клиенту (скопируйте и отправьте) ——\n1) Здравствуйте! Ваш заказ '+no+' принят. К оплате '+fmt(pay)+' ₩ (перевод на счёт Shinhan, затем пришлите скриншот). Ожидаемая доставка: до '+e.txt+'. Если не получите подтверждения, звоните: 010-2243-6843. TopFix\n2) Оплату получили, заказ '+no+' оформлен. Ожидайте посылку до '+e.txt+'. TopFix'}
-function tgNotify(no){const u=ORDER_URL+'?me=1';fetch(u).then(r=>r.json()).then(j=>{if(!j.ok||!j.username){unlockPay();return}const a=$('doneTg');if(!a)return;a.href='https://t.me/'+j.username+'?start='+no+'_'+etaPlan().code;a.style.display='inline-block';clearInterval(GATE_T);GATE_T=setInterval(function(){fetch(ORDER_URL+'?st='+encodeURIComponent(no)).then(r=>r.json()).then(j=>{if(j&&j.connected)unlockPay()}).catch(()=>{})},3000)}).catch(()=>{unlockPay()})}
+function tgNotify(no){const u=ORDER_URL+'?me=1';fetch(u).then(r=>r.json()).then(j=>{if(!j.ok||!j.username){unlockPay();return}const a=$('doneTg');if(!a)return;a.href='https://t.me/'+j.username+'?start='+no+'_'+etaPlan().code;a.style.display='inline-block';clearInterval(GATE_T);GATE_T=setInterval(function(){fetch(ORDER_URL+'?st='+encodeURIComponent(no)).then(r=>r.json()).then(j=>{if(j&&j.connected)unlockPay()}).catch(()=>{})},2000)}).catch(()=>{unlockPay()})}
+(function(){try{var m=/[?&]o=(TF\d{6}-\d{3})/.exec(location.search);if(!m)return;var no=m[1];history.replaceState(null,'',location.pathname);fetch(ORDER_URL+'?st='+no).then(r=>r.json()).then(function(j){if(j&&j.connected&&j.pay){LAST={no:no,pay:j.pay,ph:'(см. заказ)'};showDone(j.pay,false);unlockPay();var de=$('doneEta');if(de)de.textContent=etaRu()}}).catch(function(){})}catch(e){}})();
 function sendDirect(e){
   e.preventDefault();
   if(missingColor()||icLow()||addrMissing()){gate();return}
