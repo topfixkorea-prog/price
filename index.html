@@ -486,7 +486,7 @@ body:not(.home) .hero,body:not(.home) .chips,body:not(.home) .tiles-wrap{display
   <div class="dbox">
     <div class="dok">✓</div>
     <h2>Заказ отправлен</h2>
-    <p id="doneNo" class="dno"></p><p>Остался последний шаг: оплатите заказ переводом на счёт и загрузите скриншот об оплате. Мы получим деньги и соберём заказ. Срок доставки 2–3 дня, не считая выходных.</p>
+    <p id="doneNo" class="dno"></p><p>Остался последний шаг: оплатите заказ переводом на счёт и загрузите скриншот об оплате. Мы получим деньги и соберём заказ. Срок доставки 2–3 дня, не считая выходных.</p><p id="doneEta" class="dno" style="font-weight:600"></p><p><a id="doneTg" href="#" target="_blank" rel="noopener" style="display:none;background:#229ed9;color:#fff;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:600">Получать уведомления о заказе в Telegram</a></p>
     <div class="amt"><span>К оплате</span><b id="payAmt"></b><small id="payUnk"></small></div>
     <div class="pay"><span class="pb">신한은행 · Shinhan Bank</span><b class="pn" id="payNum">110620806011</b><span class="pw">PAK MYKOLA (탑픽스)</span></div>
     <button type="button" class="btn" id="payCopy">Скопировать номер счёта</button>
@@ -665,13 +665,13 @@ const KO_ITEM={
 'Аккумулятор снятый б/у':'배터리 탈거 중고',
 'Аккумулятор снятый б/у, сертифицированный':'배터리 탈거 중고 인증',
 'Корпус (задняя крышка в сборе)':'하우징(후면 조립 완료)',
-'Заднее стекло':'후면 유리(백글라스)',
+'Заднее стекло':'뒷유리',
 'Корпус, снятый оригинальный (추출)':'하우징 추출(정품 탈거)',
 'Корпус, копия (카피)':'하우징 카피',
-'Заднее стекло снятое оригинальное (추출)':'백글라스 추출(정품 탈거)',
-'Заднее стекло, копия (카피)':'백글라스 카피',
-'Заднее стекло новое (신품)':'백글라스 신품',
-'Заднее стекло оригинал (정품)':'백글라스 정품',
+'Заднее стекло снятое оригинальное (추출)':'뒷유리 추출(정품 탈거)',
+'Заднее стекло, копия (카피)':'뒷유리 카피',
+'Заднее стекло новое (신품)':'뒷유리 신품',
+'Заднее стекло оригинал (정품)':'뒷유리 정품',
 'Дисплей (LCD), снятый оригинальный (추출)':'액정(LCD) 추출(탈거 정품)',
 'Тачпанель (только стекло)':'터치패널(유리만)',
 'Аккумулятор':'배터리',
@@ -756,7 +756,65 @@ const KO_ITEM={
 'Защитная плёнка iPad (закалённое стекло/плёнка), от 12.9"':'아이패드 보호 필름(강화유리/필름) 12.9인치 이상',
 'Защитная плёнка iPad «бумажная» (종이질감)':'아이패드 종이질감 필름'
 };
-function koItem(t){
+
+/*SUP*/
+const SUP={
+'Дисплей снятый оригинальный (추출)':'정품 액정 추출','Дисплей новый (신품)':'정품 액정 신품','Дисплей восстановленный (재생)':'정품 액정 재생',
+'Дисплей снятый оригинальный с сертификацией (추출인증)':'정품 액정 추출인증','Дисплей восстановленный с сертификацией (재생인증)':'정품 액정 재생인증',
+'Дисплей OLED совместимый':'호환 액정 OLED','Дисплей LCD (In-cell) совместимый':'호환 액정 인셀 LCD',
+'Аккумулятор высокого качества, KC-сертификат':'고품질 배터리','Аккумулятор высокого качества, KC-сертификат (обычная ёмкость)':'고품질 배터리',
+'Аккумулятор сертифицированный (ремонт без потери статуса ёмкости)':'정품인증 배터리','Аккумулятор снятый б/у':'추출중고 배터리','Аккумулятор снятый б/у, сертифицированный':'추출중고 배터리 인증',
+'Корпус (задняя крышка в сборе)':'하우징','Заднее стекло':'뒷유리','Заднее стекло снятое оригинальное (추출)':'뒷유리 추출','Заднее стекло, копия (카피)':'뒷유리 카피',
+'Заднее стекло новое (신품)':'신품 뒷유리','Заднее стекло оригинал (정품)':'정품 뒷유리',
+'Дисплей (LCD), снятый оригинальный (추출)':'LCD 액정 추출','Дисплей (LCD), оригинал (정품)':'LCD 액정 정품','Тачпанель (только стекло)':'터치 유리','Аккумулятор':'배터리',
+'Дисплей снятый (сапфировое стекло)':'추출 액정 사파이어 글라스','Аккумулятор (новый заводской, не снятый)':'배터리 공장판 신품',
+'Разъём зарядки (док-коннектор)':'덕커넥터','Камера фронтальная':'전면 카메라','Камера фронтальная (после ремонта Face ID работает)':'전면 카메라','Камера задняя':'후면 카메라',
+'Разговорный динамик':'수화 스피커','Разговорный динамик (индукция)':'수화 스피커 인덕션','Разговорный динамик (без шлейфа, нужна пайка)':'수화 스피커 단품',
+'Шлейф разговорного динамика':'수화 케이블','Шлейф динамика':'스피커 케이블','Нижний динамик':'하단 스피커','Вибромотор':'진동 모터',
+'Шлейф вспышки':'플래시 케이블','Шлейф Bluetooth (длинный)':'블루투스 (긴 케이블)','Шлейф Bluetooth':'블루투스 케이블',
+'GPS (антенна, прямоугольная)':'GPS (직사각형)','GPS':'GPS','Wi-Fi':'Wifi','Шлейф Wi-Fi':'Wifi 케이블','Шлейф Wi-Fi + GPS':'Wifi + GPS 케이블','Шлейф Wi-Fi + вспышки':'Wifi + 플래시 케이블',
+'Модуль dual SIM + лоток':'듀얼유심 모듈 + 트레이','Шлейф громкости':'볼륨 케이블','Шлейф кнопки питания':'전원 케이블',
+'Шлейф питания + громкости':'전원 + 볼륨 케이블','Шлейф питания + громкости (без беспроводной зарядки)':'전원 + 볼륨 케이블','Шлейф громкости + беспроводная зарядка':'볼륨 케이블 + 무선패드',
+'Беспроводная зарядка (подставка)':'무선충전 패드','Датчик LiDAR':'라이다 센서','Нижний микрофон':'하단 마이크','Сигнальный шлейф (нижний)':'신호 케이블 (덕커 아래)',
+'Барометр':'기압기 센서','Верхний микрофон':'상단 마이크','Антенный кабель (слева по центру)':'안테나 케이블 (좌측 중앙)','Антенный кабель (слева, длинный)':'안테나 케이블 (좌측 긴선)',
+'Нижний микрофон + антенна справа':'하단 마이크 + 우측 안테나','NFC (антенна справа сверху)':'NFC (우상단 안테나)',
+'Кнопка Home':'홈버튼','Кнопка Home (общая с 6)':'홈버튼','Кнопка Home (общая с 6s)':'홈버튼','GPS (крышка Wi-Fi)':'GPS (Wifi 덮개)','Провод Wi-Fi (20 шт.)':'Wifi 선 (20개)','Провод Wi-Fi':'Wifi 선','Антенна динамика (длинный шлейф)':'스피커 안테나 (긴 선)',
+'Магнит MagSafe':'맥세이프 자석 (무선패드 자석)','Магнит MagSafe (магнит беспроводной зарядки)':'맥세이프 자석 (무선패드 자석)',
+'Слот одной SIM на кабеле, лоток SIM не входит':'싱글 유심소켓 케이블형 (유심 트레이 미포함)','Слот одной SIM (нужна пайка)':'싱글 유심소켓 용접형',
+'Шлейф кнопки питания (flex), снятый оригинальный':'전원 flex 추출',
+'Отвёртка обычная (звезда, Y, крест, борд, 6-гранная для 17 серии)':'일반 드라이버 (별, Y, 십자, 보드, 17 육각)','Отвёртка Foxconn (оригинал; звезда, Y, крест, борд)':'폭스콘 정품 드라이버 (별, Y, 십자, 보드)',
+'Сменные насадки для отвёртки Foxconn (только насадки)':'폭스콘 드라이버 교체용 헤드','Лопатка для разборки (헤라)':'수리용 헤라',
+'Стекло камеры, 5 шт. в упаковке':'수리용 카메라 렌즈 유리 (5개 기준)','Стекло камеры, 1 шт.':'수리용 카메라 렌즈 유리 (1개)',
+'Кабель 30-pin':'30핀 케이블','Кабель Lightning 1 м':'Lightning 1m','Кабель Lightning 2 м':'Lightning 2m','Кабель C–C 1 м':'USB-C to USB-C 1m','Кабель C–C 2 м':'USB-C to USB-C 2m',
+'Кабель C–Lightning 1 м':'USB-C to 8핀 1m','Кабель C–Lightning 2 м':'USB-C to 8핀 2m',
+'Наушники 6 (3,5 мм)':'3.5mm 이어폰','Наушники 7 (Lightning, 8-pin)':'8핀 이어폰','Наушники USB-C':'USB-C 이어폰','Переходник для наушников (Lightning – 3,5 мм)':'이어폰 젠더',
+'Закалённое стекло «준고급» (полупремиум), 50 шт.':'아이폰 강화유리 준고급 50장','Закалённое стекло «준고급» (полупремиум), 10 шт.':'아이폰 강화유리 준고급 10장',
+'Закалённое стекло полное покрытие (풀커버), 10 шт.':'아이폰 강화유리 풀커버 10장','Закалённое стекло антишпион 25° (프라이버시), 10 шт.':'아이폰 강화유리 프라이버시 25도 10장',
+'Чехол прозрачный бампер':'투명케이스 투명 범퍼','Чехол MagSafe прозрачный (PC + силикон), 12 mini – 18 Pro Max':'투명케이스 맥세이프',
+'Защитная плёнка для камеры':'후면 카메라 보호유리','Водостойкая лента (по модели), 10 шт.':'방수 테이프 (기종별 10개)','Лента для аккумулятора (по модели), 10 шт.':'배터리 테이프 (기종별 10개)',
+'Защитная плёнка iPad (закалённое стекло/плёнка), до 11"':'아이패드 보호유리 강화유리 11인치 이하','Защитная плёнка iPad (закалённое стекло/плёнка), от 12.9"':'아이패드 보호유리 강화유리 12.9인치 이상',
+'Защитная плёнка iPad «бумажная» (종이질감)':'아이패드 보호유리 종이질감 필름'
+};
+const IC_CODE={'610A38':'A1','1621A1':'A2','1614A1':'A3','1616A0':'A4','SN2012027A12':'A5','SN2012027A23':'A6','CBT21701B0':'A7',
+'SN2600B1/B2':'B1','SN2611A0':'B2','338S00770':'B3','338S00839':'B4','338S00946':'B5','CP3200B1G0':'B6','CP3200C1K4':'B7',
+'CD3217B12':'C1','CD3217B13':'C2','CD3215C00':'C3','SN25A23P':'C4'};
+function koSup(t,m){
+  m=String(m||'');const n=+((m.match(/iPhone (\d+)/)||[])[1]||0);const pro=/Pro/.test(m);
+  if(/^Корпус, (снятый оригинальный \(추출\)|копия \(카피\))$/.test(t))return (n>=15?'미들프레임':'하우징')+(/снятый/.test(t)?' 추출':' 카피');
+  if(t==='Шлейф питания + громкости + беспроводная зарядка')return n===14?'전원 + 볼륨 + 무선충전 케이블':'전원 + 볼륨 + 무선패드';
+  if(t==='Шлейф вспышки + беспроводная зарядка')return n===15?'플래시 + 무선 케이블':(n===17||/17e/.test(m))?'무선충전 + 플래시':'플래시 + 무선충전 케이블';
+  if(t==='Разговорный динамик + шлейф Wi-Fi')return n===14?'수화 스피커 + Wifi 케이블':n===16?'수화 스피커 + wifi':'수화 스피커 + Wifi';
+  if(/^EEPROM/.test(t))return (D_CODE[m]?D_CODE[m]+' ':'')+'EEPROM';
+  let k;
+  if(k=t.match(/^(U2 \/ USB|Зарядка \(микросхема\)|USB-C PD \(iPad\)), (.+)$/)){const nm=k[1]==='U2 / USB'?'U2 / USB':k[1]==='Зарядка (микросхема)'?'충전 IC':'USB-C PD';const part=k[2].replace(' (общая)','');const c=IC_CODE[part.replace(/, A33$/,'').replace(/^SN2012027A23, A33$/,'SN2012027A23')]||IC_CODE[part];return (c?c+' ':'')+'('+nm+', '+k[2].replace('(общая)','(공용)')+')'}
+  return SUP[t]||null}
+const D_CODE={'8N 12.9" 3-го поколения':'D1','8N 12.9" 4-го поколения':'D2','8N 12.9" 5-го поколения':'D3','8N 12.9" 6-го поколения':'D4','8N 12.9" 7-го поколения':'D5','8N 11" 1-го поколения':'D6','8N 11" 2-го поколения':'D7','8N 11" 3-го поколения':'D8','8N 11" 4-го поколения':'D9','8N 11" 5-го поколения':'D10','8N Air 4':'D11','8N Air 6':'D12','8N mini 6':'D13','8N mini 7':'D14','8N iPad 11':'D15','8N MacBook Air 13 M1 A2337':'D16','8N MacBook Pro 13 M1 A2338':'D17','3CD Air 5':'D18','3CD iPad 10':'D19','iPhone 15 серия':'D20','iPhone 16 серия':'D21','8N 11" 6-го поколения':'D22'};
+function supTag(t,v){v=String(v||'');let m;
+  if(t==='Дисплей OLED совместимый'&&(m=v.match(/(\w+) OLED (Soft|Hard)/)))return m[1]+' '+m[2];
+  if(t==='Дисплей LCD (In-cell) совместимый'&&(m=v.match(/In-cell \((\w+)\)/)))return m[1]+' 인셀';
+  return ''}
+function koItem(t,mo){
+  const sp=koSup(t,mo);if(sp)return sp;
   if(KO_ITEM[t])return KO_ITEM[t];
   let m;
   if(m=t.match(/^U2 \/ USB(.*)$/))return 'U2 / USB'+m[1].replace('(общая)','(공용)');
@@ -770,9 +828,9 @@ const KO_X=[
 [/общая деталь с (.+)/g,'$1와 공용'],[/общий с (.+)/g,'$1와 공용'],
 [/без сертификации/g,'인증 없음'],[/KC-сертификат/g,'KC인증'],
 [/ёмкость (\d+) мА·ч/g,'용량 $1mAh'],[/(\d+) мА·ч/g,'$1mAh'],
-[/только рама, заднее стекло не входит/g,'프레임만, 후면 유리 미포함'],
-[/без беспроводной зарядки/g,'무선충전 미포함'],[/с беспроводной зарядкой/g,'무선충전 포함'],
-[/кабель кнопки Action установлен/g,'액션 버튼 케이블 장착'],
+[/только рама, заднее стекло не входит/g,'프레임만, 뒷유리 미포함'],
+[/без беспроводной зарядки/g,'무선X'],[/с беспроводной зарядкой/g,'무선O'],
+[/кабель кнопки Action установлен/g,'액션버튼'],
 [/только жёлтый цвет/g,'옐로 색상만'],[/цвет натуральный/g,'내추럴 색상'],[/все цвета/g,'전 색상'],
 [/белый\/чёрный/g,'화이트/블랙'],[/синий\/чёрный/g,'블루/블랙'],[/чёрный\/синий/g,'블랙/블루'],[/белый\/синий\/натуральный/g,'화이트/블루/내추럴'],[/белый\/золотой/g,'화이트/골드'],
 [/белый/g,'화이트'],[/чёрный/g,'블랙'],[/синий/g,'블루'],[/розовый/g,'핑크'],[/зелёный/g,'그린'],[/фиолетовый/g,'퍼플'],[/золотой/g,'골드'],[/жёлтый/g,'옐로'],[/натуральный/g,'내추럴'],
@@ -794,16 +852,16 @@ function koModel(t){let s=String(t);
 
 function fmtKo(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}
 function priceKo(p){if(p===null||p===undefined)return '가격 문의';if(Array.isArray(p))return fmtKo(p[0])+'~'+fmtKo(p[1])+'원';return fmtKo(p)+'원'}
-function koShort(t){const f=koItem(t);return f.indexOf('고용량')>=0?f:f.replace(/\s*\([^)]*\)/g,'').trim()}
+function koShort(t,mo){const sp=koSup(t,mo);if(sp)return sp;const f=koItem(t,mo);return f.indexOf('고용량')>=0?f:f.replace(/\s*\([^)]*\)/g,'').trim()}
 function orderTextKo(){
   const L=['[TopFix 주문]'];const E=[];
-  Object.keys(cart).forEach(id=>{const r=DATA.D[id];const o=colorOpts(r);const base=(r[1]==='—'?'':koModel(r[1])+', ')+koShort(r[2]);
+  Object.keys(cart).forEach(id=>{const r=DATA.D[id];const o=colorOpts(r);const base=(r[1]==='—'?'':koModel(r[1])+', ')+koShort(r[2],r[1]);
     if(!o){E.push({r,base,col:'',n:cart[id]});return}
     const g={};(cc[id]||[]).forEach(c=>{const k=String(c||'').trim();g[k]=(g[k]||0)+1});
     Object.keys(g).forEach(k=>E.push({r,base,col:cLabel(k,true),n:g[k]}))});
   const cnt={};E.forEach(x=>{const k=x.base+'|'+x.col;cnt[k]=(cnt[k]||0)+1});
-  E.forEach((x,i)=>{const full=koItem(x.r[2]);const short=koShort(x.r[2]);const x2=koExtra(noColor(x.r[3]));
-    let d=[];if(cnt[x.base+'|'+x.col]>1){if(full!==short)d.push(full);if(x2)d.push(x2)}
+  E.forEach((x,i)=>{const full=koItem(x.r[2],x.r[1]);const short=koShort(x.r[2],x.r[1]);const x2=koExtra(noColor(x.r[3]));
+    let d=[];const tg=(x2.match(/무선[OX]|액션버튼/g)||[]);const vt=supTag(x.r[2],x.r[3]);if(vt)tg.unshift(vt);if(cnt[x.base+'|'+x.col]>1){if(full!==short)d.push(full);if(x2)d.push(x2)}else if(tg.length)d.push(tg.join(', '))
     L.push((i+1)+'. '+x.base+(x.col?', '+x.col:'')+(d.length?' ('+d.join(', ')+')':'')+', '+x.n+'개');});
   const [sum,unk]=totals();const [sh]=shipInfo(sum);
   L.push('');L.push('합계 '+fmtKo(sum+sh)+'원 ('+(sh?'택배비 '+fmtKo(sh)+'원 포함':'택배 무료')+')'+(unk?' + 가격 문의 품목':''));
@@ -955,16 +1013,26 @@ $('shotSend').addEventListener('click',function(){
    .catch(function(){btn.disabled=false;btn.textContent='Отправить скриншот';$('shotMsg').textContent='Не получилось отправить. Попробуйте ещё раз или отправьте скриншот нам в Telegram.'})});
 const ORDER_URL='https://topfix-orders.topfixkorea.workers.dev/';
 if(ORDER_URL){document.querySelectorAll('#cform>p.hint').forEach(function(h){if(h.id!=='cfree')h.style.display='none'});$('sendTg').removeAttribute('target');$('sendTg').textContent='Отправить заказ'}
+
+const WD=['вс','пн','вт','ср','чт','пт','сб'];
+function bizAdd(d,n){d=new Date(d);while(n>0){d.setDate(d.getDate()+1);const w=d.getDay();if(w!==0&&w!==6)n--}return d}
+function nextBiz(d){d=new Date(d);if(d.getHours()>=17)d.setDate(d.getDate()+1);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);return d}
+function dm(d){return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+' ('+WD[d.getDay()]+')'}
+function etaPlan(){const o=nextBiz(new Date());const d=bizAdd(o,2);return {txt:dm(d),code:String(d.getDate()).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+d.getDay()}}
+function etaRu(){return 'Ожидаемая доставка: до '+etaPlan().txt+'. Если после оплаты в течение дня вы не получили подтверждение, позвоните по телефону 010-2243-6843.'}
+function ownerReply(no,pay){const e=etaPlan();
+  return '\n\n—— Ответ клиенту (скопируйте и отправьте) ——\n1) Здравствуйте! Ваш заказ '+no+' принят. К оплате '+fmt(pay)+' ₩ (перевод на счёт Shinhan, затем пришлите скриншот). Ожидаемая доставка: до '+e.txt+'. Если не получите подтверждения, звоните: 010-2243-6843. TopFix\n2) Оплату получили, заказ '+no+' оформлен. Ожидайте посылку до '+e.txt+'. TopFix'}
+function tgNotify(no){const u=ORDER_URL+'?me=1';fetch(u).then(r=>r.json()).then(j=>{if(!j.ok||!j.username)return;const a=$('doneTg');if(!a)return;a.href='https://t.me/'+j.username+'?start='+no+'_'+etaPlan().code;a.style.display='inline-block'}).catch(()=>{})}
 function sendDirect(e){
   e.preventDefault();
   if(missingColor()||icLow()||addrMissing()){gate();return}
   const ct=curAddr().ph;const T0=totals(),PAY=T0[0]+shipInfo(T0[0])[0],UNK=T0[1];
   const d0=new Date();ORDNO='TF'+String(d0.getFullYear()).slice(2)+String(d0.getMonth()+1).padStart(2,'0')+String(d0.getDate()).padStart(2,'0')+'-'+String(Math.floor(100+Math.random()*900));
   const btn=$('sendTg');if(btn.dataset.busy)return;btn.dataset.busy='1';btn.textContent='Отправляем…';
-  fetch(ORDER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:orderTextKo()})})
+  fetch(ORDER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:(function(){const t=orderTextKo(),x=ownerReply(ORDNO,PAY);return t.length+x.length<3400?t+x:t})()})})
    .then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j.ok)throw 0;
      cart={};cc={};try{localStorage.removeItem('cart_v2');localStorage.removeItem('cart_cc2')}catch(_){}
-     $('okmsg').textContent='';updateAll();render();LAST={no:ORDNO,pay:PAY,ph:ct};showDone(PAY,UNK)})
+     $('okmsg').textContent='';updateAll();render();LAST={no:ORDNO,pay:PAY,ph:ct};showDone(PAY,UNK);const de=$('doneEta');if(de)de.textContent=etaRu();tgNotify(ORDNO)})
    .catch(()=>{ORDNO='';$('okmsg').textContent='Не получилось отправить. Нажмите «Скопировать текст заказа» и отправьте его нам в Telegram или по телефону 010-2243-6843.'})
    .finally(()=>{delete btn.dataset.busy;btn.textContent='Отправить заказ'});
 }
